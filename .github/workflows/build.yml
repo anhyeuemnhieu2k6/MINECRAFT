@@ -1,0 +1,18 @@
+name: Build ModMenu.dylib (iOS ARM64)
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang++ -arch arm64 -isysroot "$SDK" -miphoneos-version-min=13.0 \
+            -dynamiclib -fobjc-arc -O2 \
+            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -framework GameController \
+            -install_name "@executable_path/Frameworks/ModMenu.dylib" \
+            ModMenu/ModMenu.mm -o ModMenu.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ModMenu-dylib
+          path: ModMenu.dylib
